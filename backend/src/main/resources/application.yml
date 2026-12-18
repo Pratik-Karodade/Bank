@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: customer-onboarding
+  datasource:
+    # In-memory H2 by default (re-seeded by Flyway on every start).
+    # For a persistent file DB: H2_URL=jdbc:h2:file:./data/calderbridge
+    url: ${H2_URL:jdbc:h2:mem:calderbridge;DB_CLOSE_DELAY=-1}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+server:
+  port: ${SERVER_PORT:8081}
+  servlet:
+    session:
+      timeout: 15m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${BANK_COOKIE_SECURE:false}   # set true behind HTTPS
+logging:
+  level:
+    BANK_AUDIT: INFO
+
+bank:
+  security:
+    # Logins are created on first start (admin, user1..user5). If a password is not set here a random one
+    # is generated and logged once. Never commit real passwords.
+    admin-password: ${BANK_ADMIN_PASSWORD:admin}   # TEMPORARY local default; remove before sharing/deploying
+    demo-user-password: ${BANK_DEMO_USER_PASSWORD:}
+    # TEMPORARY local convenience: user1/user2 get their username as password. Set BANK_SIMPLE_DEMO_LOGINS=false before sharing/deploying.
+    simple-demo-logins: ${BANK_SIMPLE_DEMO_LOGINS:true}
